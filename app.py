@@ -17,10 +17,10 @@ st.markdown("""<style>
 [data-testid="stMetric"] {background: #192738;padding: 12px;border-radius: 10px;}
 </style>""",unsafe_allow_html=True)
 st.sidebar.title('GestureX')
-st.sidebar.caption('DLAC / 30 · V2 / CO2')
-page=st.sidebar.radio('Workspace',['Overview','VisionPort v0.1–v0.5','Live detection','CPU benchmark','CPU vs GPU','Model artefacts','W2 Data seal','W3 Autograd','W4 Optimizers','Test reports','Version history'])
+st.sidebar.caption('DLAC / 30 · V2 / v0.5 target')
+page=st.sidebar.radio('Workspace',['Overview','GestureX v0.1–v0.5','Live detection','CPU benchmark','CPU vs GPU','Model artefacts','W2 Data seal','W3 Autograd','W4 Optimizers','Test reports','Version history'])
 st.title('GestureX / '+page)
-st.caption('Cross-user & cluttered-background gesture recognition | W1–W4 development')
+st.caption('Cross-user & cluttered-background gesture recognition | Practical v0.1–v0.5 · SLM W1–W4')
 def command(args,timeout=180):
     try:
         p=subprocess.run([sys.executable,*args],cwd=ROOT,capture_output=True,text=True,timeout=timeout)
@@ -45,7 +45,7 @@ def download_csv(df,name):
     st.download_button('Download '+name,df.to_csv(index=False).encode(),name,'text/csv')
 if page=='Overview':
     c=st.columns(4)
-    for col,label,value in zip(c,['Project','Variant','Scope','SLO target'],['30','V2','CO2 / W4','<100 ms']): col.metric(label,value)
+    for col,label,value in zip(c,['Project','Variant','Scope','SLO target'],['30','V2','v0.5 target','<100 ms']): col.metric(label,value)
     st.info('Course gates remain pending until real evidence is collected. No physical p95 or subject-independent accuracy claim yet.')
     st.markdown('**Workflow:** live baseline → sealed subjects → CUDA primitives → dgrad gradient checks → optimizer grid.')
     st.write('Pretrained model available:',TASK.is_file())
@@ -148,7 +148,7 @@ elif page=='Model artefacts':
         info=inspect_task(TASK);st.json(info)
     else: st.warning('Local model file missing.')
     st.write('MediaPipe task → bundled model assets → CPU inference. A task bundle is not a PyTorch checkpoint or a TensorRT engine.')
-    st.caption('ONNX and TensorRT implementation deferred until the project reaches the relevant optimization milestone.')
+    st.caption('ONNX, FP16 and INT8 export are available in the v0.1–v0.5 practical workflow; actual engine builds are pending.')
 elif page=='W2 Data seal':
     st.write('Use consented recordings and globally unique subject IDs; raw videos stay local.')
     st.code('python -m gesturex.seal data/manifest.csv data/raw data/splits.json')
@@ -188,5 +188,8 @@ elif page=='Test reports':
         except Exception as e: st.error(str(e))
     else: st.info('No local measurements yet.')
 elif page=='Version history':
-    st.table(pd.DataFrame([['v0.1','W1','Pretrained baseline; physical measurement pending'],['v0.2','W2','Subject seal & CUDA primitives; real data/GPU pending'],['v0.3','W3','Autograd and parity; GPU proof pending'],['v0.4','W4','Optimizer grid; real training pending']],columns=['Target','Week','Scope']))
-    st.caption('Development snapshots, not completed releases. W5–W12 excluded.')
+    st.subheader('Class practical roadmap')
+    st.table(pd.DataFrame([['v0.1','Basic gesture detection','MediaPipe live baseline observed; YOLO checkpoint pending'],['v0.2','Baseline measurement','YOLO CPU benchmark and held-out metrics pending'],['v0.3','GPU inference','CUDA PyTorch and actual YOLO GPU comparison pending'],['v0.4','FP16 / TensorRT','Export code present; engine build and benchmark pending'],['v0.5','INT8 / PTQ','Export code present; representative calibration and evaluation pending']],columns=['Version','Milestone','Evidence status']))
+    st.caption('No v0.6–v0.12 implementation. These are development targets, not verified releases.')
+    st.subheader('Individual SLM requirements (separate track)')
+    st.table(pd.DataFrame([['W1','Pretrained webcam baseline; physical measurement pending'],['W2','Subject seal & CUDA primitives; real data/GPU pending'],['W3','Autograd and parity; GPU proof pending'],['W4','Optimizer grid; real training pending']],columns=['Week','Scope']))

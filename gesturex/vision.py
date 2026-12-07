@@ -57,7 +57,7 @@ def build_dataset(manifest,root,out,names):
     if not names: raise ValueError('Missing class names')
     groups={'train':set(),'val':set(),'test':set()}; images={k:[] for k in groups}; hashes=set()
     records=[]; total=0
-    with open(manifest,newline='',encoding='utf8-sig') as f:
+    with open(manifest,newline='',encoding='utf-8-sig') as f:
         for row in csv.DictReader(f):
             split=row['split'].strip();subject=row['subject'].strip();bg=row['background'].strip()
             if split not in groups or not subject or bg not in ('clean','clutter','moving'): raise ValueError('Invalid subject/split/background')

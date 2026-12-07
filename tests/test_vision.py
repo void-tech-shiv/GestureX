@@ -10,7 +10,7 @@ def test_dataset_seal(tmp_path):
             rows.append(dict(path=f'images/{name}.jpg',subject=split,split=split,background=bg))
     m=tmp_path/'manifest.csv'
     def save():
-        with m.open('w',newline='') as f:
+        with m.open('w',newline='',encoding='utf-8-sig') as f:
             w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
     save();out=tmp_path/'sealed';build_dataset(m,root,out,{0:'palm'});assert len(verified_dataset(out/'dataset.yaml')['records'])==9
     (root/'images'/'train-clean.jpg').write_bytes(b'changed')
