@@ -12,3 +12,4 @@ jobs:
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pytest -q
       - run: python -m gesturex.parity
+      - run: python -m gesturex.grid --smoke --epochs 2 --out runs/ci-smoke
