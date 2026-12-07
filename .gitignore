@@ -6,3 +6,9 @@ data/
 *.npz
 *.mp4
 runs/
+
+models/
+*.pt
+*.onnx
+*.engine
+*.cache

@@ -18,7 +18,7 @@ st.markdown("""<style>
 </style>""",unsafe_allow_html=True)
 st.sidebar.title('GestureX')
 st.sidebar.caption('DLAC / 30 · V2 / CO2')
-page=st.sidebar.radio('Workspace',['Overview','Live detection','CPU benchmark','CPU vs GPU','Model artefacts','W2 Data seal','W3 Autograd','W4 Optimizers','Test reports','Version history'])
+page=st.sidebar.radio('Workspace',['Overview','VisionPort v0.1–v0.5','Live detection','CPU benchmark','CPU vs GPU','Model artefacts','W2 Data seal','W3 Autograd','W4 Optimizers','Test reports','Version history'])
 st.title('GestureX / '+page)
 st.caption('Cross-user & cluttered-background gesture recognition | W1–W4 development')
 def command(args,timeout=180):
@@ -51,6 +51,40 @@ if page=='Overview':
     st.write('Pretrained model available:',TASK.is_file())
     st.write('Python:',platform.python_version())
     st.write('Platform:',platform.platform())
+elif page=='VisionPort v0.1–v0.5':
+    st.info('Same pretrained YOLO detector across CPU, CUDA, FP16 and INT8. Separate from MediaPipe skeleton and individual SLM weeks.')
+    st.markdown('Setup: install requirements-vision.txt; obtain official HaGRIDv2 YOLOv10n gesture weights. See docs/VISIONPORT.md.')
+    weights=ROOT/'models'/'YOLOv10n_gestures.pt'
+    st.write('Original checkpoint present:',weights.is_file())
+    st.code('python -m gesturex.vision live --device cpu')
+    st.code('python -m gesturex.vision bench --image data/sample.jpg --device cpu --out runs/vision-cpu\npython -m gesturex.vision bench --image data/sample.jpg --device 0 --out runs/vision-gpu')
+    st.code('python -m gesturex.vision export --mode fp16\npython -m gesturex.vision export --mode int8 --data data/vision-seal/dataset.yaml')
+    st.caption('INT8 requires representative subject-disjoint training calibration data. Build engines locally; no speedup assumed.')
+    c=st.columns(3)
+    idx=c[0].number_input('Camera index',0,12,0)
+    backend=c[1].selectbox('Camera backend',['dshow','msmf','auto'] if sys.platform=='win32' else ['auto'])
+    device=c[2].selectbox('Inference device',['cpu','0'])
+    if st.button('Launch YOLO live',disabled=not weights.is_file()):
+        launch(['-m','gesturex.vision','live','--device',device,'--camera',str(idx),'--backend',backend])
+    st.caption('Press Q in native window to close.')
+    results=[]
+    for label in ('cpu','gpu','fp16','int8'):
+        path=RUNS/f'vision-{label}'/'summary.json'
+        if path.exists(): results.append(dict(mode=label,**json.loads(path.read_text())))
+    if results:
+        df=pd.DataFrame(results);st.dataframe(df.drop(columns=['detections'],errors='ignore'))
+        st.caption('Compare only rows with matching source image, input size and benchmark protocol. Torch memory excludes non-PyTorch allocations.')
+    else: st.warning('No detector benchmark evidence yet.')
+    evals=[]
+    for label in ('fp32','fp16','int8'):
+        path=RUNS/f'eval-{label}.json'
+        if path.exists(): evals.append(dict(mode=label,**json.loads(path.read_text())))
+    if evals:
+        st.dataframe(pd.DataFrame(evals))
+        if len({r['data_seal_sha256'] for r in evals})==1 and any(r['mode']=='fp32' for r in evals):
+            base=next(r['map50_95'] for r in evals if r['mode']=='fp32')
+            st.dataframe(pd.DataFrame([{'mode':r['mode'],'mAP50-95 drop (pp)':100*(base-r['map50_95'])} for r in evals]))
+    else: st.warning('Held-out accuracy pending.')
 elif page=='Live detection':
     st.write('The camera runs in a native desktop window to avoid browser buffering. Q/Esc closes the visual demo.')
     c=st.columns(3)

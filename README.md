@@ -32,3 +32,6 @@ Run `python -m gesturex.demo` for the Google-inspired hand skeleton, gesture sco
 
 ## Integrated local lab dashboard
 Install `python -m pip install -r requirements-app.txt` and run `python -m streamlit run app.py`. See [application guide](docs/APP.md). Live camera uses a local desktop window; benchmarks and reports appear in Streamlit.
+
+## VisionPort practical track — v0.1 to v0.5
+Separate from individual SLM weeks: pretrained YOLO gesture detection, baseline, CUDA, FP16/TensorRT and INT8/PTQ. See [setup and experiment protocol](docs/VISIONPORT.md). Implementation scaffolding only until checkpoint, real data and hardware are verified. No v0.6+.
