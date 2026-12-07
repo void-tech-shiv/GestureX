@@ -3,6 +3,8 @@ import argparse
 from collections import deque
 from pathlib import Path
 import time
+import sys
+from gesturex.capture import open_camera, read_frame
 
 # MediaPipe's 21-point hand topology.
 CONNECTIONS = (
@@ -20,18 +22,18 @@ def main():
     p.add_argument('--camera',type=int,default=0)
     p.add_argument('--confidence',type=float,default=.65)
     p.add_argument('--hands',type=int,choices=[1,2],default=2)
+    p.add_argument('--backend',choices=['auto','dshow','msmf'],default='dshow' if sys.platform=='win32' else 'auto')
+    p.add_argument('--fps',type=int,default=0,help='0 keeps native camera mode; positive values request FPS')
     a=p.parse_args()
+    if a.fps<0: p.error('fps cannot be negative')
     if not 0<=a.confidence<=1: p.error('confidence must be in [0,1]')
     if not Path(a.model).is_file(): p.error('gesture_recognizer.task not found; see README or docs/W1.md')
     vision=mp.tasks.vision
     options=vision.GestureRecognizerOptions(
         base_options=mp.tasks.BaseOptions(model_asset_path=a.model),
         running_mode=vision.RunningMode.VIDEO,num_hands=a.hands)
-    cap=cv2.VideoCapture(a.camera)
-    cap.set(cv2.CAP_PROP_FPS,30)
-    if not cap.isOpened():
-        cap.release()
-        raise RuntimeError('Camera unavailable; close other webcam apps and check camera permissions')
+    cap=open_camera(cv2,a.camera,a.backend,a.fps)
+    print(f'Camera index={a.camera}, backend={cap.getBackendName()}, native mode={cap.get(cv2.CAP_PROP_FRAME_WIDTH):.0f}x{cap.get(cv2.CAP_PROP_FRAME_HEIGHT):.0f}',flush=True)
     name='GestureX | Live gesture studio'
     cyan=(235,210,40); green=(115,235,90); white=(238,242,249); muted=(154,166,185)
     timings=deque(maxlen=120); frame_times=deque(maxlen=60)
@@ -43,8 +45,10 @@ def main():
         cv2.resizeWindow(name,1080,650)
         with vision.GestureRecognizer.create_from_options(options) as model:
             while True:
-                ok,frame=cap.read()
-                if not ok: break
+                frame=read_frame(cap,attempts=20,on_retry=lambda: cv2.waitKey(1)&255 in (ord('q'),27))
+                if frame is None:
+                    print('Camera preview stopped by user.',flush=True)
+                    break
                 rgb=cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)
                 stamp=max(last+1,(time.perf_counter_ns()-start)//1_000_000); last=stamp
                 image=mp.Image(image_format=mp.ImageFormat.SRGB,data=rgb)
@@ -105,7 +109,7 @@ def main():
                 key=cv2.waitKey(1)&255
                 if key in (ord('q'),27): break
                 if key==ord('l'): landmarks_visible=not landmarks_visible
-                if cv2.getWindowProperty(name,cv2.WND_PROP_VISIBLE)<1: break
+                if cv2.getWindowProperty(name,cv2.WND_PROP_VISIBLE)==0: break
     finally:
         cap.release(); cv2.destroyAllWindows()
 if __name__=='__main__': main()
