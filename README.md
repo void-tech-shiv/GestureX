@@ -29,3 +29,6 @@ Never commit raw participant recordings, private data, trained task binaries or 
 
 ## Live gesture studio
 Run `python -m gesturex.demo` for the Google-inspired hand skeleton, gesture score, two-hand preview and FPS dashboard. See [demo guide](docs/LIVE_DEMO.md). The original W1 measurement command remains unchanged.
+
+## Integrated local lab dashboard
+Install `python -m pip install -r requirements-app.txt` and run `python -m streamlit run app.py`. See [application guide](docs/APP.md). Live camera uses a local desktop window; benchmarks and reports appear in Streamlit.

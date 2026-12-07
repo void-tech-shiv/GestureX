@@ -1,0 +1,3 @@
+-r requirements-camera.txt
+streamlit>=1.40,<2
+pandas>=2,<3
