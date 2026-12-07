@@ -26,3 +26,6 @@ Press Q to quit. The baseline is a UI-only action counter, not OS control.
 Separate W1–W4 commits record implementation progress. They are not completed weekly gates or stable releases. See [laboratory notebook](LAB_NOTEBOOK.md). No W5–W12 implementation.
 
 Never commit raw participant recordings, private data, trained task binaries or unverified benchmark numbers. Use subject IDs, consent and local data storage. The raw clip cap is 25 GB; track total disk use separately. For V2 measure each held-out subject across clean, cluttered and moving backgrounds; include misses and wrong actions.
+
+## Live gesture studio
+Run `python -m gesturex.demo` for the Google-inspired hand skeleton, gesture score, two-hand preview and FPS dashboard. See [demo guide](docs/LIVE_DEMO.md). The original W1 measurement command remains unchanged.
